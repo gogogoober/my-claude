@@ -1,5 +1,5 @@
 {
   "name": "dev",
-  "description": "My development workflow: ticket, architect, plan, work, review, commit, pr, debug, test, ship, explore.",
-  "version": "0.1.0"
+  "description": "My development workflow: ticket, explore, architect, plan, work, test, review, debug, commit, pr, ship. One set of coding rules for all of them.",
+  "version": "0.2.0"
 }
