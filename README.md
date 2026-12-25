@@ -22,6 +22,6 @@ This repo is the source of truth. Edit files here, not in `~/.claude`.
 ./install.sh
 ```
 
-It links the system prompts, agents and plugins into `~/.claude`. Run it again after adding a file. A file already in the way is renamed to a backup.
+It links the system prompts, agents and plugins into `~/.claude`, and merges `settings/settings.json`. Run it again after adding a file. A file already in the way is renamed to a backup.
 
 The output style is picked with `/config`.

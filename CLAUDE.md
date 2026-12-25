@@ -19,9 +19,9 @@ Edit these files here, never through `~/.claude`.
 
 ## Wiring it up
 
-Run `./install.sh`. It links the system prompts, agents and plugins into `~/.claude`.and is safe to run again.
+Run `./install.sh`. It links the system prompts, agents and plugins into `~/.claude`, and merges `settings/settings.json`.and is safe to run again.
 
-- Run it on a new machine, and after adding, renaming or removing a file.
+- Run it on a new machine, and after adding, renaming or removing a file, or changing settings.
 - It does not remove the old link of a renamed or deleted file. Delete that link by hand.
 - It backs up any file in its way. Compare the backup with the repo copy and tell me about differences.
 - Pick the output style with `/config`.

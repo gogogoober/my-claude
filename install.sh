@@ -38,3 +38,15 @@ for plugin in "$repo"/plugins/*/; do
   [[ -f "$plugin/.claude-plugin/plugin.json" ]] || continue
   link "$plugin" "$claude/skills/$(basename "$plugin")"
 done
+
+# Settings are merged, not linked, because Claude also writes to that file.
+live="$claude/settings.json"
+[[ -f "$live" ]] || echo '{}' > "$live"
+merged="$(jq -s '.[0] * .[1]' "$live" "$repo/settings/settings.json")"
+if [[ "$(jq -S . "$live")" != "$(jq -S . <<<"$merged")" ]]; then
+  backup="$claude/backups/my-claude/$(date +%Y%m%d-%H%M%S)-settings.json"
+  mkdir -p "$(dirname "$backup")"
+  cp "$live" "$backup"
+  echo "$merged" > "$live"
+  echo "updated $live, backup at $backup"
+fi
