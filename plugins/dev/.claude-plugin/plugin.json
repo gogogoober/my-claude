@@ -1,0 +1,5 @@
+{
+  "name": "dev",
+  "description": "My development workflow: ticket, architect, work, review, commit, pr.",
+  "version": "0.1.0"
+}
