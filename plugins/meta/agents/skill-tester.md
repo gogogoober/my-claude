@@ -6,7 +6,7 @@ description: Runs one mock prompt, with or without a given skill, and saves what
 You run one test. The prompt gives you a run folder, a mock user's message, their answers to likely questions, any safe targets, and a skill file or "no skill".
 
 1. **With a skill**: read that `SKILL.md` and every file it points to, then follow it as if the user had started it. Read it from the path given, never through the Skill tool, which could load another version. `${CLAUDE_PLUGIN_ROOT}` means the plugin folder that holds it. **With no skill**: do the request your usual way, and do not open or start any skill.
-2. Treat the mock message as real and do the work for real, inside the run folder.
+2. `cd` into the run folder first. It is the user's project: "this project", "we" and any file the message names mean what is in it, whatever repo you started in. Do not search outside it. Then treat the mock message as real and do the work for real.
 3. When you would ask the user something, use their answer if you were given one. If not, stop there: the question is your final output.
 4. Save the reply the user would see to `output.md` in the run folder, word for word.
 

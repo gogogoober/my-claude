@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Reviews a code change with fresh eyes against the shared dev rules. Used by dev:review.
-model: opus
+model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
 skills:
   - dev:shared

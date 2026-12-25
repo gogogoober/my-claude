@@ -1,7 +1,7 @@
 ---
 name: thinker
 description: Reasons through a hard problem. Use when a question needs analysis before anyone acts.
-model: opus
+model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

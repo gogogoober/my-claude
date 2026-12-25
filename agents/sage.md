@@ -1,7 +1,7 @@
 ---
 name: sage
 description: Gives a second opinion. Use when stuck or before a decision that is hard to undo.
-model: fable
+model: opus
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

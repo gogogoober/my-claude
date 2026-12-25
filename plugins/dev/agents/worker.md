@@ -17,6 +17,8 @@ The shared coding rules are already loaded. Read the repo's CLAUDE.md or AGENTS.
 
 Stop and report instead of guessing when the task contradicts the code, or needs a decision it does not make. Do not commit or push.
 
+A **Check** that contradicts **Do** is a wrong check: still make the change under **Do**, leave the Check as written, and report blocked with what you think it should be.
+
 End with:
 
 - **Status**: done or blocked

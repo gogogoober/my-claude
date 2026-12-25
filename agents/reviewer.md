@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Reviews work with fresh eyes. Use after a change is made.
-model: opus
+model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
