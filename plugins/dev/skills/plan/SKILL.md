@@ -1,7 +1,7 @@
 ---
 name: plan
-description: Turn an agreed change into a todo list that dev:work, or a subagent with no other context, can complete. Use when asked for a plan, a todo list or a task breakdown before building. If the approach itself is still open, dev:architect comes first. Never edits code.
-model: opus
+description: Turn an agreed change into a todo list that dev:work, or a subagent with no other context, can complete. Use when asked for a plan, a todo list or a task breakdown before building. If the approach itself is still open, dev:architect comes first. Plans only, and hands over to dev:work when the user also asked to build.
+model: sonnet
 hooks:
   TaskCreated:
     - hooks:
@@ -25,6 +25,6 @@ First read [the shared coding rules](${CLAUDE_PLUGIN_ROOT}/skills/shared/SKILL.m
 4. Create one task per step with TaskCreate, in the task format. Design each to the shared rules, so nothing in it would fail dev:review.
 5. Link them with TaskUpdate `addBlockedBy`.
 6. Read each task back with TaskGet as if it were all you had. Fix anything that needs this conversation to make sense.
-7. Show the list with its links and stop. Do not start the work.
+7. Show the list and what blocks what. Then stop, unless this request also asked to build it. In that case go on to dev:work and do the tasks from the list. Never edit code before the list exists.
 
 If TaskCreate is not available, say so and stop.
