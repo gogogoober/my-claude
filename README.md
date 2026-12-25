@@ -6,6 +6,10 @@ My Claude setup in one place.
 | --- | --- |
 | `plugins/` | Claude Code plugins, one folder each |
 | `agents/` | Subagents, one file each |
+| `settings/` | Claude settings |
+| `hooks/` | Hook scripts |
+| `scripts/` | Helper scripts |
+| `packages/` | Shared code |
 | `system-prompts/` | Output format, coding style, general rules and preferences |
 
 This repo is public. No secrets or private details.
