@@ -19,7 +19,7 @@ Side effects: creates tasks. A hook rejects a task that is missing a section, fo
 
 First read [the shared coding rules](${CLAUDE_PLUGIN_ROOT}/skills/shared/SKILL.md) and [the task format](${CLAUDE_PLUGIN_ROOT}/skills/shared/task-format.md).
 
-1. Read the code the change touches. Find what to reuse and the repo's test, lint and build commands.
+1. Read the code the change touches. Find what to reuse and the repo's test, lint and build commands, starting with `know get test` and `know get code`.
 2. Ask about any choice the code and the conversation do not settle. Wait for the answers. An answer settles a choice; it is not a request to build.
 3. Check TaskList. If open tasks are left from an earlier plan, ask whether to keep or replace them.
 4. Create one task per step with TaskCreate, in the task format. Design each to the shared rules, so nothing in it would fail dev:review.

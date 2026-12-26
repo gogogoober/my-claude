@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Per-repo knowledge in markdown: one file per tag, one `## ` heading per section.
+
+Private files live in $KNOW_HOME/<owner>__<repo>/<tag>.md, shared ones in
+<repo>/.claude/knowledge/<tag>.md. A private section overrides the shared one.
+"""
+import argparse
+import fnmatch
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+SOURCES = "Sources"
+
+
+def fail(message, code=1):
+    print(f"know: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def git(*args, binary=False):
+    done = subprocess.run(["git", *args], capture_output=True, text=not binary)
+    if done.returncode:
+        return None
+    return done.stdout if binary else done.stdout.strip()
+
+
+def repo_root():
+    root = git("rev-parse", "--show-toplevel")
+    if not root:
+        fail("not inside a git repository")
+    return Path(root)
+
+
+def repo_id():
+    url = git("remote", "get-url", "origin")
+    if not url:
+        return f"local__{repo_root().name}"
+    parts = [p for p in re.split(r"[/:]", re.sub(r"\.git/?$", "", url)) if p]
+    return "__".join(parts[-2:])
+
+
+def places():
+    """Lowest priority first, so later entries override earlier ones."""
+    home = Path(os.environ.get("KNOW_HOME") or Path.home() / ".claude/skills/_repos")
+    return [("repo", repo_root() / ".claude/knowledge"), ("private", home / repo_id())]
+
+
+def tag_file(folder, tag):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", tag):
+        fail(f"tag must be lowercase letters, digits and dashes: {tag!r}")
+    return folder / f"{tag}.md"
+
+
+def split(text):
+    """Return the lines before the first section, and [(name, body_lines)]."""
+    head, sections, fenced = [], [], False
+    for line in text.splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        if not fenced and line.startswith("## "):
+            sections.append((line[3:].strip(), []))
+        elif sections:
+            sections[-1][1].append(line)
+        else:
+            head.append(line)
+    return head, sections
+
+
+def join(head, sections):
+    blocks = ["\n".join(head).strip()]
+    blocks += [f"## {name}\n" + "\n".join(body).strip("\n") for name, body in sections]
+    return "\n\n".join(b.rstrip() for b in blocks if b.strip()) + "\n"
+
+
+def found(tag):
+    return [(label, tag_file(folder, tag)) for label, folder in places()
+            if tag_file(folder, tag).is_file()]
+
+
+def merged(tag):
+    """{lowercase name: (name, body, label)} in the order the sections first appear."""
+    out = {}
+    for label, path in found(tag):
+        for name, body in split(path.read_text())[1]:
+            out[name.lower()] = (name, body, label)
+    return out
+
+
+def cmd_list(_args):
+    tags = sorted({p.stem for _, folder in places() if folder.is_dir() for p in folder.glob("*.md")})
+    if not tags:
+        print(f"no knowledge saved for {repo_id()}")
+    for tag in tags:
+        where = ", ".join(f"{label}: {path}" for label, path in found(tag))
+        print(f"{tag}  [{state(tag)[0]}]  {where}")
+
+
+def cmd_get(args):
+    files = found(args.tag)
+    if not files:
+        fail(f"nothing saved for tag {args.tag!r} in {repo_id()}", 2)
+    sections = merged(args.tag)
+    if args.section:
+        hit = sections.get(args.section.lower())
+        if not hit:
+            names = ", ".join(s[0] for s in sections.values())
+            fail(f"no section {args.section!r} in {args.tag!r}. It has: {names}", 2)
+        print(join([], [hit[:2]]), end="")
+        return
+    for label, path in files:
+        print(f"<!-- {label}: {path} -->")
+        head = "\n".join(split(path.read_text())[0]).strip()
+        if head:
+            print(head)
+    for name, body, label in sections.values():
+        if name != SOURCES:
+            note = f"\n<!-- from {label} -->" if len(files) > 1 else ""
+            print(f"\n## {name}{note}\n" + "\n".join(body).strip("\n"))
+
+
+def write_section(tag, name, body, shared):
+    folder = dict(places())["repo" if shared else "private"]
+    path = tag_file(folder, tag)
+    if path.is_file():
+        head, sections = split(path.read_text())
+    else:
+        head, sections = [f"# {repo_id().replace('__', '/')} · {tag}"], []
+    names = [n.lower() for n, _ in sections]
+    entry = (name, body.strip("\n").splitlines())
+    if name.lower() in names:
+        sections[names.index(name.lower())] = entry
+    else:
+        # Sources stays last so people read the facts first.
+        at = names.index(SOURCES.lower()) if SOURCES.lower() in names else len(sections)
+        sections.insert(at, entry)
+    folder.mkdir(parents=True, exist_ok=True)
+    path.write_text(join(head, sections))
+    print(f"saved {name!r} to {path}")
+
+
+def cmd_set(args):
+    name = args.section.strip()
+    if not name or "\n" in name:
+        fail("section name must be one non-empty line")
+    body = sys.stdin.read().strip("\n")
+    if body.startswith(f"## {name}\n"):
+        body = body.split("\n", 1)[1]
+    if not body.strip():
+        fail("nothing on stdin to save")
+    if split(body)[1]:
+        fail("the text holds another '## ' heading. Use '###' inside a section")
+    write_section(args.tag, name, body, args.repo)
+
+
+def default_ref():
+    for ref in ("origin/HEAD", "origin/main"):
+        if git("rev-parse", "-q", "--verify", ref):
+            return ref
+    return "HEAD"
+
+
+def digest(ref, path):
+    blob = git("show", f"{ref}:{path}", binary=True)
+    return None if blob is None else hashlib.sha256(blob).hexdigest()
+
+
+def block(lines, name):
+    text = "\n".join(lines)
+    match = re.search(rf"<!-- {name}:begin -->\n(.*?)<!-- {name}:end -->", text, re.S)
+    return [ln.strip() for ln in match.group(1).splitlines() if ln.strip()] if match else []
+
+
+def cmd_sources(args):
+    ref = default_ref()
+    lines = ["<!-- sources:begin -->"]
+    for path in args.paths:
+        sha = digest(ref, path)
+        if not sha:
+            fail(f"{path} is not committed at {ref}")
+        lines.append(f"{sha}  {path}")
+    lines.append("<!-- sources:end -->")
+    if args.scan:
+        lines += ["<!-- scan:begin -->", *args.scan, "<!-- scan:end -->"]
+    write_section(args.tag, SOURCES, "\n".join(lines), args.repo)
+
+
+def state(tag):
+    """('fresh'|'stale'|'unchecked', [reasons])."""
+    reasons, checked, ref = [], False, default_ref()
+    for _, path in found(tag):
+        sections = dict(split(path.read_text())[1])
+        lines = sections.get(SOURCES, [])
+        known = [entry.split(None, 1) for entry in block(lines, "sources")]
+        for sha, source in known:
+            checked = True
+            now = digest(ref, source)
+            if now is None:
+                reasons.append(f"MISSING {source}")
+            elif now != sha:
+                reasons.append(f"CHANGED {source}")
+        tree = (git("ls-tree", "-r", "--name-only", ref) or "").splitlines()
+        for pattern in block(lines, "scan"):
+            listed = {source for _, source in known}
+            reasons += [f"NEW {f}" for f in tree if fnmatch.fnmatch(f, pattern) and f not in listed]
+    if reasons:
+        return "stale", reasons
+    return ("fresh" if checked else "unchecked"), []
+
+
+def cmd_check(args):
+    if not found(args.tag):
+        fail(f"nothing saved for tag {args.tag!r} in {repo_id()}", 2)
+    verdict, reasons = state(args.tag)
+    print("\n".join([*reasons, verdict.upper()]))
+    sys.exit(1 if verdict == "stale" else 0)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="know", description="Per-repo knowledge in markdown.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list", help="tags saved for this repo").set_defaults(run=cmd_list)
+    get = commands.add_parser("get", help="print a tag, or one section of it")
+    get.add_argument("tag")
+    get.add_argument("section", nargs="?")
+    get.set_defaults(run=cmd_get)
+    put = commands.add_parser("set", help="replace a section with the text on stdin")
+    put.add_argument("tag")
+    put.add_argument("section")
+    put.set_defaults(run=cmd_set)
+    src = commands.add_parser("sources", help="record the committed files a tag was built from")
+    src.add_argument("tag")
+    src.add_argument("paths", nargs="+")
+    src.add_argument("--scan", action="append", help="glob whose new matches make the tag stale")
+    src.set_defaults(run=cmd_sources)
+    for sub in (put, src):
+        sub.add_argument("--repo", action="store_true", help="write the shared copy in the repo")
+    check = commands.add_parser("check", help="say if the source files changed")
+    check.add_argument("tag")
+    check.set_defaults(run=cmd_check)
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

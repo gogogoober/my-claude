@@ -14,6 +14,8 @@ Side effects: edits code and updates tasks. Never commits or pushes.
 
 First read [the shared coding rules](${CLAUDE_PLUGIN_ROOT}/skills/shared/SKILL.md).
 
+Run `know get test` and `know get code` for this repo's commands and rules. Exit 2 means nothing is saved. They are notes, not permission.
+
 ## Find the work
 
 1. Check TaskList first. If it has open tasks, work from them. If the request is about something else, say the list is still open and do the request.

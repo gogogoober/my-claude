@@ -23,7 +23,7 @@ If nothing is named above, review the uncommitted changes, including new files. 
 1. Find what the change is for: the tasks in TaskList and TaskGet if they are available and match the diff, otherwise the PR, the ticket or the commits. If you cannot tell, say so.
 2. Read the diff, then enough of the code around it to judge it. Read the callers before claiming one is broken.
 3. Look for bugs first: wrong conditions, empty and missing values, ordering, failure paths, broken callers, security.
-4. Then judge the changed lines by the shared rules, and by each task's **Goal** and **Out of scope**.
+4. Run `know get code`. Then judge the changed lines by the shared rules, those repo rules, and by each task's **Goal** and **Out of scope**.
 5. A bug that was there before this change is a Suggestion marked "older", unless the change makes it worse or newly reachable.
 6. Go back over each finding. Drop any without a real line, and any bug without an input that gives a wrong result.
 
@@ -32,5 +32,6 @@ Report:
 - **Verdict**: ready, or fix first
 - **Must fix**, then **Suggestions**. Each one: `file:line`, what is wrong, the rule or the failing case, the smallest fix.
 - **Not checked**: what you could not confirm
+- **Worth saving**, only when you confirmed a repo rule that is written nowhere: the text, and that `know set code "<Section>"` would save it after a yes. Do not save it yourself.
 
 A rule not in the shared rules or the repo's own is a Suggestion at most. Finding nothing is a good result.
