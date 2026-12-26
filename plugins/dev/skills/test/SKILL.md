@@ -14,6 +14,8 @@ Side effects: may add or change tests. Never changes the code under test.
 
 First read [the shared coding rules](${CLAUDE_PLUGIN_ROOT}/skills/shared/SKILL.md), mainly **Tests**.
 
+The change is what is uncommitted, or else the commits not yet on the main branch. If there is neither, say there is no change to test, ask what to test and end your turn. Add no tests.
+
 1. List what the change could break, from the tasks' **Check** sections if there are any, and the diff.
 2. Run the existing tests that cover it. Add one only where the shared rules call for it.
 3. Use the change the way a person would, when it can be run.

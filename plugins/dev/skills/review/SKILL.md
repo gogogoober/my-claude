@@ -14,7 +14,7 @@ background: false
 
 After dev:work or dev:debug. Before dev:commit or dev:pr. Runs in the dev:reviewer agent, which has the shared coding rules loaded.
 
-Side effects: none.
+Side effects: none. A request to fix as well does not change that here: report, then end with "Next: dev:work fixes the Must fix items", so the caller can do it.
 
 Review: $ARGUMENTS
 
@@ -24,7 +24,8 @@ If nothing is named above, review the uncommitted changes, including new files. 
 2. Read the diff, then enough of the code around it to judge it. Read the callers before claiming one is broken.
 3. Look for bugs first: wrong conditions, empty and missing values, ordering, failure paths, broken callers, security.
 4. Then judge the changed lines by the shared rules, and by each task's **Goal** and **Out of scope**.
-5. Go back over each finding. Drop any without a real line, and any bug without an input that gives a wrong result.
+5. A bug that was there before this change is a Suggestion marked "older", unless the change makes it worse or newly reachable.
+6. Go back over each finding. Drop any without a real line, and any bug without an input that gives a wrong result.
 
 Report:
 

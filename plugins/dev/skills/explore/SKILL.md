@@ -14,4 +14,6 @@ Side effects: none.
 
 First read [the shared coding rules](${CLAUDE_PLUGIN_ROOT}/skills/shared/SKILL.md), to know what to point out.
 
-Read the code and explain it: what it does, the path through it with `file:line`, what can be reused, and any surprises. Say what you inferred rather than read.
+Do not edit, even when the request also asks for a change. Explain first, then say what you would change and ask.
+
+Read the code and explain it: what it does, the path through it with `file:line`, what can be reused, and any surprises. Say what you inferred rather than read. Before stating how something behaves, such as which way it rounds or what order it runs in, check it with an example.

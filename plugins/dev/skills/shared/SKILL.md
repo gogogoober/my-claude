@@ -17,7 +17,7 @@ No `model:`, because this is rules-only.
 - **Must fix**: work fixes it before finishing. Review reports it as Must fix.
 - Everything else: work follows it. Review reports a break as a Suggestion.
 
-A bug, a security hole or a requirement that is not met is always Must fix.
+A bug, a security hole or a requirement that is not met is always Must fix when the change causes it or makes it worse.
 
 ## Less code
 
